@@ -23,8 +23,9 @@ export function subscribeToPendingUsers(
   onNewPendingUser: (profile: UserProfile) => void,
   onProfilesChanged: () => void
 ) {
+  const channelName = `admin-pending-users-${Math.random().toString(36).slice(2, 9)}`;
   const channel = supabase
-    .channel('admin-pending-users')
+    .channel(channelName)
     .on(
       'postgres_changes',
       {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { PART_LABELS } from '@/lib/constants';
+import { resolveCachedResourceUrl } from '@/lib/resourceCache';
 import type { SongResource } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface ImageLightboxProps {
   images: SongResource[];
@@ -26,6 +28,43 @@ export function ImageLightbox({
 }: ImageLightboxProps) {
   const [index, setIndex] = useState(initialIndex);
   const [zoom, setZoom] = useState(1);
+  const [resolvedImage, setResolvedImage] = useState<{
+    storagePath: string;
+    src: string | null;
+  } | null>(null);
+
+  const current = images[index];
+
+  useEffect(() => {
+    if (!open || !current) return;
+
+    let cancelled = false;
+    const storagePath = current.storage_path;
+
+    resolveCachedResourceUrl(storagePath, current.url)
+      .then((url) => {
+        if (!cancelled) {
+          setResolvedImage({ storagePath, src: url });
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setResolvedImage({ storagePath, src: current.url ?? null });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, current]);
+
+  const loading = Boolean(
+    open && current && resolvedImage?.storagePath !== current.storage_path
+  );
+  const resolvedSrc =
+    current && resolvedImage?.storagePath === current.storage_path
+      ? resolvedImage.src
+      : null;
 
   useEffect(() => {
     if (!open) return;
@@ -42,7 +81,6 @@ export function ImageLightbox({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [open, images.length]);
 
-  const current = images[index];
   if (!current) return null;
 
   return (
@@ -127,14 +165,16 @@ export function ImageLightbox({
         {/* Scrollable Image Container */}
         <div className="flex-1 overflow-auto rounded-lg border bg-muted/20 p-4">
           <div className="flex min-h-full items-start justify-center">
-            {current.url && (
+            {loading ? (
+              <Skeleton className="h-96 w-full max-w-xl" />
+            ) : resolvedSrc ? (
               <img
-                src={current.url}
+                src={resolvedSrc}
                 alt={current.name}
                 style={{ width: `${zoom * 100}%`, maxWidth: 'none' }}
                 className="rounded shadow-sm transition-[width] duration-150"
               />
-            )}
+            ) : null}
           </div>
         </div>
       </DialogContent>

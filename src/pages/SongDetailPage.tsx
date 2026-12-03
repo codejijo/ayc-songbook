@@ -5,6 +5,10 @@ import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { STORAGE_BUCKET } from '@/lib/constants';
 import { canManageSong } from '@/lib/permissions';
+import {
+  evictCachedResources,
+  getCachedResourceUrl,
+} from '@/lib/resourceCache';
 import { supabase } from '@/lib/supabase';
 import type { Song, SongResource } from '@/types';
 import { ResourceList } from '@/components/songs/ResourceList';
@@ -51,23 +55,39 @@ export default function SongDetailPage() {
     const resources = fetchedSong.song_resources ?? [];
 
     if (resources.length > 0) {
-      const paths = resources.map((r) => r.storage_path);
-      const { data: signedData } = await supabase.storage
-        .from(STORAGE_BUCKET)
-        .createSignedUrls(paths, 3600);
+      const urlMap = new Map<string, string>();
+      const uncachedPaths: string[] = [];
 
-      if (signedData) {
-        const urlMap = new Map<string, string>();
-        for (const item of signedData) {
-          if (item.path && item.signedUrl) {
-            urlMap.set(item.path, item.signedUrl);
+      // Reuse already-cached blob URLs first to avoid unnecessary storage requests
+      await Promise.all(
+        resources.map(async (r) => {
+          const cachedUrl = await getCachedResourceUrl(r.storage_path);
+          if (cachedUrl) {
+            urlMap.set(r.storage_path, cachedUrl);
+          } else {
+            uncachedPaths.push(r.storage_path);
+          }
+        })
+      );
+
+      if (uncachedPaths.length > 0) {
+        const { data: signedData } = await supabase.storage
+          .from(STORAGE_BUCKET)
+          .createSignedUrls(uncachedPaths, 3600);
+
+        if (signedData) {
+          for (const item of signedData) {
+            if (item.path && item.signedUrl) {
+              urlMap.set(item.path, item.signedUrl);
+            }
           }
         }
-        fetchedSong.song_resources = resources.map((r): SongResource => ({
-          ...r,
-          url: urlMap.get(r.storage_path),
-        }));
       }
+
+      fetchedSong.song_resources = resources.map((r): SongResource => ({
+        ...r,
+        url: urlMap.get(r.storage_path),
+      }));
     }
 
     return { error: false as const, song: fetchedSong };
@@ -111,6 +131,7 @@ export default function SongDetailPage() {
       const paths = (song.song_resources ?? []).map((r) => r.storage_path);
       if (paths.length > 0) {
         await supabase.storage.from(STORAGE_BUCKET).remove(paths);
+        await evictCachedResources(paths);
       }
 
       const { error } = await supabase.from('songs').delete().eq('id', song.id);

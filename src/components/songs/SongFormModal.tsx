@@ -358,7 +358,7 @@ export function SongFormModal({
                 <input
                   type="file"
                   multiple
-                  accept="image/*,application/pdf,audio/*"
+                  accept="image/*,application/pdf,.m4a,audio/mp4,audio/x-m4a,audio/mpeg,audio/*"
                   className="hidden"
                   onChange={(e) => {
                     handleFileSelection(e.target.files);

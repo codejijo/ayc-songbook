@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Download, ZoomIn, ZoomOut } from 'lucide-react';
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
 import { PART_LABELS } from '@/lib/constants';
+import { resolveCachedResourceUrl } from '@/lib/resourceCache';
 import type { SongResource } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -25,12 +26,13 @@ export function PdfViewer({ resource, open, onOpenChange }: PdfViewerProps) {
   const [pageNumber, setPageNumber] = useState(1);
   const [numPages, setNumPages] = useState(0);
   const [scale, setScale] = useState(1.25);
+  const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Dynamically load pdfjs-dist only when the PDF viewer is opened
   useEffect(() => {
-    if (!open || !resource?.url) return;
+    if (!open || !resource) return;
 
     let cancelled = false;
     let loadedDoc: PDFDocumentProxy | null = null;
@@ -40,16 +42,21 @@ export function PdfViewer({ resource, open, onOpenChange }: PdfViewerProps) {
       setError(null);
       setPageNumber(1);
       setNumPages(0);
+      setResolvedUrl(null);
 
       try {
-        const [pdfjsLib, workerModule] = await Promise.all([
+        const [cachedUrl, pdfjsLib, workerModule] = await Promise.all([
+          resolveCachedResourceUrl(resource.storage_path, resource.url),
           import('pdfjs-dist'),
           import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
         ]);
 
+        if (cancelled) return;
+        setResolvedUrl(cachedUrl);
+
         pdfjsLib.GlobalWorkerOptions.workerSrc = workerModule.default;
 
-        const loadingTask = pdfjsLib.getDocument({ url: resource.url! });
+        const loadingTask = pdfjsLib.getDocument({ url: cachedUrl });
         loadedDoc = await loadingTask.promise;
 
         if (cancelled) {
@@ -77,7 +84,7 @@ export function PdfViewer({ resource, open, onOpenChange }: PdfViewerProps) {
       }
       setPdfDoc(null);
     };
-  }, [open, resource?.url]);
+  }, [open, resource]);
 
   // Render the active page onto the canvas
   useEffect(() => {
@@ -138,13 +145,13 @@ export function PdfViewer({ resource, open, onOpenChange }: PdfViewerProps) {
               {PART_LABELS[resource.part]}
             </Badge>
           </div>
-          {resource.url && (
+          {(resolvedUrl || resource.url) && (
             <Button
               variant="outline"
               size="sm"
               render={
                 <a
-                  href={resource.url}
+                  href={resolvedUrl ?? resource.url}
                   target="_blank"
                   rel="noreferrer"
                   download={`${resource.name}.pdf`}

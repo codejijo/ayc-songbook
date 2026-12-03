@@ -166,7 +166,7 @@ export default function AdminDashboardPage() {
                     <Avatar className="size-10">
                       <AvatarImage src={person.avatar_url} alt={person.full_name} />
                       <AvatarFallback>
-                        {(person.full_name || person.email).slice(0, 2).toUpperCase()}
+                        {(person.full_name || person.email || 'U').slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col">
@@ -235,7 +235,7 @@ export default function AdminDashboardPage() {
                         <Avatar className="size-8">
                           <AvatarImage src={person.avatar_url} alt={person.full_name} />
                           <AvatarFallback>
-                            {(person.full_name || person.email).slice(0, 2).toUpperCase()}
+                            {(person.full_name || person.email || 'U').slice(0, 2).toUpperCase()}
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex flex-col">

@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { resolveCachedResourceUrl } from '@/lib/resourceCache';
 import type { SongResource } from '@/types';
 
 export interface AudioTrack extends SongResource {
@@ -28,6 +29,7 @@ const AudioContext = createContext<AudioContextType | null>(null);
 
 export function AudioProvider({ children }: { children: ReactNode }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const activeRequestIdRef = useRef<string | null>(null);
   const [currentTrack, setCurrentTrack] = useState<AudioTrack | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
@@ -63,9 +65,9 @@ export function AudioProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const playTrack = useCallback(
-    (track: AudioTrack) => {
+    async (track: AudioTrack) => {
       const audio = audioRef.current;
-      if (!audio || !track.url) return;
+      if (!audio) return;
 
       if (currentTrack?.id === track.id) {
         if (audio.paused) {
@@ -76,11 +78,22 @@ export function AudioProvider({ children }: { children: ReactNode }) {
         return;
       }
 
+      activeRequestIdRef.current = track.id;
       setCurrentTrack(track);
       setCurrentTime(0);
       setDuration(0);
-      audio.src = track.url;
-      audio.play().catch(() => {});
+
+      try {
+        const resolvedUrl = await resolveCachedResourceUrl(
+          track.storage_path,
+          track.url
+        );
+        if (activeRequestIdRef.current !== track.id) return;
+        audio.src = resolvedUrl;
+        await audio.play().catch(() => {});
+      } catch {
+        // Ignore load errors if track was switched or unavailable
+      }
     },
     [currentTrack?.id]
   );

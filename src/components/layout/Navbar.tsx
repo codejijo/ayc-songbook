@@ -79,6 +79,7 @@ export function Navbar() {
             <Button
               variant={location.pathname === '/' ? 'secondary' : 'ghost'}
               size="sm"
+              nativeButton={false}
               render={<Link to="/" />}
             >
               Songs
@@ -87,6 +88,7 @@ export function Navbar() {
               <Button
                 variant={location.pathname === '/admin' ? 'secondary' : 'ghost'}
                 size="sm"
+                nativeButton={false}
                 render={<Link to="/admin" />}
               >
                 <ShieldCheck data-icon="inline-start" />
@@ -122,10 +124,12 @@ export function Navbar() {
                 )}
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-72">
-                <DropdownMenuLabel className="flex items-center justify-between">
-                  <span>Access Requests</span>
-                  <Badge variant="secondary">{pendingUsers.length}</Badge>
-                </DropdownMenuLabel>
+                <DropdownMenuGroup>
+                  <DropdownMenuLabel className="flex items-center justify-between">
+                    <span>Access Requests</span>
+                    <Badge variant="secondary">{pendingUsers.length}</Badge>
+                  </DropdownMenuLabel>
+                </DropdownMenuGroup>
                 <DropdownMenuSeparator />
                 {pendingUsers.length === 0 ? (
                   <div className="px-2 py-4 text-center text-xs text-muted-foreground">
@@ -172,30 +176,34 @@ export function Navbar() {
               </span>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
-              <DropdownMenuLabel className="flex flex-col gap-1">
-                <span className="truncate font-medium">
-                  {profile?.full_name || 'Choir Member'}
-                </span>
-                <span className="truncate text-xs font-normal text-muted-foreground">
-                  {profile?.email}
-                </span>
-                {profile && (
-                  <Badge variant="outline" className="mt-1 w-fit">
-                    {ROLE_LABELS[profile.role]}
-                  </Badge>
-                )}
-              </DropdownMenuLabel>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="flex flex-col gap-1">
+                  <span className="truncate font-medium">
+                    {profile?.full_name || 'Choir Member'}
+                  </span>
+                  <span className="truncate text-xs font-normal text-muted-foreground">
+                    {profile?.email}
+                  </span>
+                  {profile && (
+                    <Badge variant="outline" className="mt-1 w-fit">
+                      {ROLE_LABELS[profile.role]}
+                    </Badge>
+                  )}
+                </DropdownMenuLabel>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
-              {isAdmin && (
-                <DropdownMenuItem onClick={() => navigate('/admin')}>
-                  <ShieldCheck />
-                  Admin Dashboard
+              <DropdownMenuGroup>
+                {isAdmin && (
+                  <DropdownMenuItem onClick={() => navigate('/admin')}>
+                    <ShieldCheck />
+                    Admin Dashboard
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem onClick={logout}>
+                  <LogOut />
+                  Sign out
                 </DropdownMenuItem>
-              )}
-              <DropdownMenuItem onClick={logout}>
-                <LogOut />
-                Sign out
-              </DropdownMenuItem>
+              </DropdownMenuGroup>
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
