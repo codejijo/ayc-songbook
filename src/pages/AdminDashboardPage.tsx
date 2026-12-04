@@ -119,7 +119,10 @@ export default function AdminDashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+        <span className="font-mono text-xs font-medium uppercase tracking-[0.4px] text-muted-foreground">
+          Administration
+        </span>
+        <h1 className="flex items-center gap-2 text-[32px] leading-[36px] font-semibold tracking-[-1.28px] text-foreground">
           <ShieldCheck className="size-6" />
           Admin Dashboard
         </h1>
@@ -312,7 +315,7 @@ export default function AdminDashboardPage() {
                     <TableCell className="text-right">
                       {!isSelf && (
                         <Button
-                          variant="ghost"
+                          variant="destructive"
                           size="sm"
                           disabled={updatingId === person.id}
                           onClick={() => updateUser(person.id, { role: 'pending' })}

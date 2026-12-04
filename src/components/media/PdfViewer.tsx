@@ -25,7 +25,7 @@ export function PdfViewer({ resource, open, onOpenChange }: PdfViewerProps) {
   const [pdfDoc, setPdfDoc] = useState<PDFDocumentProxy | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
   const [numPages, setNumPages] = useState(0);
-  const [scale, setScale] = useState(1.25);
+  const [scale, setScale] = useState(1);
   const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -164,6 +164,26 @@ export function PdfViewer({ resource, open, onOpenChange }: PdfViewerProps) {
           )}
         </DialogHeader>
 
+        {/* Scrollable PDF Canvas */}
+        <div className="flex-1 overflow-auto rounded-lg border bg-muted/20 p-4">
+          {loading ? (
+            <div className="flex h-full flex-col items-center justify-center gap-3">
+              <Skeleton className="h-96 w-full max-w-lg" />
+              <span className="text-xs text-muted-foreground">
+                Loading PDF viewer...
+              </span>
+            </div>
+          ) : error ? (
+            <div className="flex h-full items-center justify-center text-sm text-destructive">
+              {error}
+            </div>
+          ) : (
+            <div className="flex min-h-full justify-center">
+              <canvas ref={canvasRef} className="rounded bg-white shadow-sm" />
+            </div>
+          )}
+        </div>
+
         {/* Controls */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 px-3 py-1.5">
           <div className="flex items-center gap-1">
@@ -213,26 +233,6 @@ export function PdfViewer({ resource, open, onOpenChange }: PdfViewerProps) {
               <ZoomIn />
             </Button>
           </div>
-        </div>
-
-        {/* Scrollable PDF Canvas */}
-        <div className="flex-1 overflow-auto rounded-lg border bg-muted/20 p-4">
-          {loading ? (
-            <div className="flex h-full flex-col items-center justify-center gap-3">
-              <Skeleton className="h-96 w-full max-w-lg" />
-              <span className="text-xs text-muted-foreground">
-                Loading PDF viewer...
-              </span>
-            </div>
-          ) : error ? (
-            <div className="flex h-full items-center justify-center text-sm text-destructive">
-              {error}
-            </div>
-          ) : (
-            <div className="flex min-h-full justify-center">
-              <canvas ref={canvasRef} className="rounded bg-white shadow-sm" />
-            </div>
-          )}
         </div>
       </DialogContent>
     </Dialog>

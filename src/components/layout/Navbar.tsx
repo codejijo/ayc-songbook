@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Bell, LogOut, Music, ShieldCheck } from 'lucide-react';
+import { Bell, LogOut, Moon, Music, ShieldCheck, Sun } from 'lucide-react';
+import { useTheme } from 'next-themes';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { ROLE_LABELS } from '@/lib/constants';
@@ -24,6 +25,7 @@ import {
 
 export function Navbar() {
   const { profile, logout } = useAuth();
+  const { resolvedTheme, setTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const [pendingUsers, setPendingUsers] = useState<UserProfile[]>([]);
@@ -64,22 +66,27 @@ export function Navbar() {
     .toUpperCase();
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 w-full border-b border-border bg-background/75 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4">
-        <div className="flex items-center gap-6">
-          <Link to="/" className="flex items-center gap-2 font-semibold">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+        <div className="flex items-center gap-5">
+          <Link to="/" className="flex items-center gap-2.5 font-medium tracking-tight">
+            <div className="flex size-8 items-center justify-center rounded-[6px] bg-primary text-primary-foreground">
               <Music className="size-4" />
             </div>
-            <span className="hidden sm:inline">AYC Choir Songbook</span>
-            <span className="sm:hidden">Songbook</span>
+            <span className="hidden text-sm font-medium sm:inline">AYC Songbook</span>
+            <span className="text-sm font-medium sm:hidden">AYC Songbook</span>
           </Link>
 
-          <nav className="flex items-center gap-1">
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
             <Button
               variant={location.pathname === '/' ? 'secondary' : 'ghost'}
               size="sm"
               nativeButton={false}
+              className={
+                location.pathname === '/'
+                  ? 'border border-border bg-secondary text-foreground'
+                  : 'text-muted-foreground hover:text-foreground'
+              }
               render={<Link to="/" />}
             >
               Songs
@@ -89,6 +96,11 @@ export function Navbar() {
                 variant={location.pathname === '/admin' ? 'secondary' : 'ghost'}
                 size="sm"
                 nativeButton={false}
+                className={
+                  location.pathname === '/admin'
+                    ? 'border border-border bg-secondary text-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                }
                 render={<Link to="/admin" />}
               >
                 <ShieldCheck data-icon="inline-start" />
@@ -109,16 +121,16 @@ export function Navbar() {
               <DropdownMenuTrigger
                 render={
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="icon"
-                    className="relative"
+                    className="relative size-8 rounded-[6px] border-border bg-card text-muted-foreground hover:text-foreground"
                     aria-label="Pending access notifications"
                   />
                 }
               >
-                <Bell />
+                <Bell className="size-4" />
                 {pendingUsers.length > 0 && (
-                  <span className="absolute top-1 right-1 flex size-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-white">
+                  <span className="absolute -top-1 -right-1 flex size-4 items-center justify-center rounded-full bg-destructive text-[10px] font-bold text-white">
                     {pendingUsers.length > 9 ? '9+' : pendingUsers.length}
                   </span>
                 )}
@@ -161,15 +173,27 @@ export function Navbar() {
             </DropdownMenu>
           )}
 
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+            className="size-8 rounded-[6px] border-border bg-card text-muted-foreground hover:text-foreground"
+            aria-label="Toggle dark mode"
+          >
+            <Sun className="hidden size-4 dark:block" />
+            <Moon className="block size-4 dark:hidden" />
+          </Button>
+
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
-                <Button variant="ghost" size="sm" className="gap-2 px-2" />
+                <Button variant="ghost" size="sm" className="gap-2 rounded-full px-1.5" />
               }
             >
-              <Avatar className="size-7">
+              <Avatar className="size-8 border border-border">
                 <AvatarImage src={profile?.avatar_url} alt={profile?.full_name} />
-                <AvatarFallback>{initials}</AvatarFallback>
+                <AvatarFallback className="bg-card text-xs font-medium">{initials}</AvatarFallback>
               </Avatar>
               <span className="hidden max-w-32 truncate text-sm md:inline">
                 {profile?.full_name || profile?.email}
