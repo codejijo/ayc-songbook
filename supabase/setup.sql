@@ -22,6 +22,7 @@ create table if not exists public.songs (
   title text not null,
   composer text,
   musical_key text,
+  youtube_url text,
   tags text[] not null default '{}',
   created_by uuid not null references public.profiles(id) on delete cascade default auth.uid(),
   created_at timestamptz not null default now(),

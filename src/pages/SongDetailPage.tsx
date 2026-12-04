@@ -10,6 +10,7 @@ import {
   getCachedResourceUrl,
 } from '@/lib/resourceCache';
 import { supabase } from '@/lib/supabase';
+import { extractYouTubeId } from '@/lib/utils';
 import type { Song, SongResource } from '@/types';
 import { ResourceList } from '@/components/songs/ResourceList';
 import { SongFormModal } from '@/components/songs/SongFormModal';
@@ -158,6 +159,7 @@ export default function SongDetailPage() {
   if (!song) return null;
 
   const canEdit = canManageSong(profile, song);
+  const youtubeVideoId = song.youtube_url ? extractYouTubeId(song.youtube_url) : null;
 
   return (
     <div className="flex flex-col gap-6">
@@ -239,8 +241,31 @@ export default function SongDetailPage() {
 
       <Separator />
 
+      {youtubeVideoId && (
+        <>
+          <section className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <span className="font-mono text-xs font-medium uppercase tracking-[0.4px] text-muted-foreground">
+                Reference Video
+              </span>
+              {/* <h2 className="text-lg font-semibold tracking-[-0.4px]">YouTube</h2> */}
+            </div>
+            <div className="aspect-video w-full overflow-hidden rounded-[12px] border border-border bg-card">
+              <iframe
+                src={`https://www.youtube-nocookie.com/embed/${youtubeVideoId}`}
+                title={`${song.title} — YouTube video`}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="h-full w-full border-0"
+              />
+            </div>
+          </section>
+          <Separator />
+        </>
+      )}
+
       <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Resources</h2>
+        <h2 className="text-lg font-semibold tracking-[-0.4px]">Resources</h2>
         <ResourceList
           songTitle={song.title}
           resources={song.song_resources ?? []}
