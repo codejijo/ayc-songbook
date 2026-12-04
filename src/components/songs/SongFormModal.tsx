@@ -3,6 +3,7 @@ import { FileText, Headphones, Image as ImageIcon, Plus, Trash2, Upload, X } fro
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { extractYouTubeId } from '@/lib/utils';
 import {
   PART_LABELS,
   STORAGE_BUCKET,
@@ -78,6 +79,7 @@ export function SongFormModal({
   const [title, setTitle] = useState(song?.title ?? '');
   const [composer, setComposer] = useState(song?.composer ?? '');
   const [musicalKey, setMusicalKey] = useState(song?.musical_key ?? '');
+  const [youtubeUrl, setYoutubeUrl] = useState(song?.youtube_url ?? '');
   const [tags, setTags] = useState<string[]>(song?.tags ?? []);
   const [customTag, setCustomTag] = useState('');
   const [existingResources, setExistingResources] = useState<SongResource[]>(
@@ -140,6 +142,12 @@ export function SongFormModal({
       return;
     }
 
+    const trimmedYoutubeUrl = youtubeUrl.trim();
+    if (trimmedYoutubeUrl && !extractYouTubeId(trimmedYoutubeUrl)) {
+      toast.error('Please enter a valid YouTube video URL');
+      return;
+    }
+
     setSaving(true);
     try {
       let songId = song?.id;
@@ -151,6 +159,7 @@ export function SongFormModal({
             title: trimmedTitle,
             composer: composer.trim() || null,
             musical_key: musicalKey.trim() || null,
+            youtube_url: trimmedYoutubeUrl || null,
             tags,
           })
           .eq('id', songId);
@@ -163,6 +172,7 @@ export function SongFormModal({
             title: trimmedTitle,
             composer: composer.trim() || null,
             musical_key: musicalKey.trim() || null,
+            youtube_url: trimmedYoutubeUrl || null,
             tags,
             created_by: user.id,
           })
@@ -280,6 +290,17 @@ export function SongFormModal({
                 />
               </Field>
             </div>
+
+            <Field>
+              <FieldLabel htmlFor="song-youtube">YouTube Video Link</FieldLabel>
+              <Input
+                id="song-youtube"
+                type="url"
+                placeholder="e.g., https://www.youtube.com/watch?v=..."
+                value={youtubeUrl}
+                onChange={(e) => setYoutubeUrl(e.target.value)}
+              />
+            </Field>
 
             <Field>
               <FieldLabel>Tags (Occasion / Category)</FieldLabel>

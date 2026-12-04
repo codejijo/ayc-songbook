@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { FileText, Headphones, Image as ImageIcon, Music2, Pencil } from 'lucide-react';
+import { extractYouTubeId } from '@/lib/utils';
 import type { Song } from '@/types';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,17 +24,39 @@ export function SongCard({ song, canEdit, onEdit }: SongCardProps) {
   const pdfCount = resources.filter((r) => r.type === 'pdf').length;
   const imageCount = resources.filter((r) => r.type === 'image').length;
   const audioCount = resources.filter((r) => r.type === 'audio').length;
+  const youtubeVideoId = song.youtube_url ? extractYouTubeId(song.youtube_url) : null;
+  const thumbnailUrl = youtubeVideoId
+    ? `https://i.ytimg.com/vi_webp/${youtubeVideoId}/maxresdefault.webp`
+    : null;
 
   return (
-    <Card className="flex flex-col justify-between rounded-[12px] border border-border bg-card transition-colors duration-120 hover:border-foreground/25">
-      <Link to={`/songs/${song.id}`} className="flex flex-1 flex-col">
+    <Card className="relative flex flex-col justify-between overflow-hidden rounded-[12px] border border-border bg-card transition-colors duration-120 hover:border-foreground/25">
+      {thumbnailUrl && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-0 w-3/5 aspect-14/9"
+        >
+          <img
+            src={thumbnailUrl}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover object-center opacity-55 transition-opacity duration-200 group-hover/card:opacity-70"
+          />
+          <div className="absolute inset-0 bg-linear-to-r from-card via-card/75 to-transparent" />
+        </div>
+      )}
+
+      <Link to={`/songs/${song.id}`} className="relative z-10 flex flex-1 flex-col">
         <CardHeader>
           <div className="flex items-start justify-between gap-2">
             <CardTitle className="line-clamp-2 text-lg leading-snug font-semibold tracking-[-0.4px]">
               {song.title}
             </CardTitle>
             {song.musical_key && (
-              <Badge variant="outline" className="shrink-0 border-border font-mono text-[11px]">
+              <Badge
+                variant="outline"
+                className="shrink-0 border-border bg-card/85 font-mono text-[11px] backdrop-blur-xs"
+              >
                 Key: {song.musical_key}
               </Badge>
             )}
@@ -89,7 +112,7 @@ export function SongCard({ song, canEdit, onEdit }: SongCardProps) {
         </CardContent>
       </Link>
 
-      <CardFooter className="flex items-center justify-between border-t border-border px-5 py-3">
+      <CardFooter className="relative z-10 flex items-center justify-between border-t border-border bg-card px-5 py-3">
         <Link
           to={`/songs/${song.id}`}
           className="text-sm font-medium tracking-[-0.28px] text-muted-foreground transition-colors duration-120 hover:text-foreground"

@@ -27,6 +27,7 @@ export interface Song {
   title: string;
   composer?: string;
   musical_key?: string;
+  youtube_url?: string;
   tags: string[];
   created_by: string;
   updated_at: string;
