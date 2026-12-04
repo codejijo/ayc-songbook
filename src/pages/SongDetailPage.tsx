@@ -206,10 +206,17 @@ export default function SongDetailPage() {
       </div>
 
       <div className="flex flex-col gap-2">
+        <span className="font-mono text-xs font-medium uppercase tracking-[0.4px] text-muted-foreground">
+          Song Details
+        </span>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-bold tracking-tight">{song.title}</h1>
+          <h1 className="text-[32px] leading-[36px] font-semibold tracking-[-1.28px] text-foreground">
+            {song.title}
+          </h1>
           {song.musical_key && (
-            <Badge variant="outline">Key: {song.musical_key}</Badge>
+            <Badge variant="outline" className="border-border font-mono text-xs">
+              Key: {song.musical_key}
+            </Badge>
           )}
         </div>
         {song.composer && (
@@ -218,7 +225,11 @@ export default function SongDetailPage() {
         {song.tags.length > 0 && (
           <div className="mt-1 flex flex-wrap gap-1.5">
             {song.tags.map((tag) => (
-              <Badge key={tag} variant="secondary">
+              <Badge
+                key={tag}
+                variant="secondary"
+                className="rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-normal text-muted-foreground"
+              >
                 {tag}
               </Badge>
             ))}

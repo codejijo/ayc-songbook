@@ -351,7 +351,7 @@ export function SongFormModal({
               <div>
                 <h3 className="text-sm font-medium">Resources (Images, PDF, Audio)</h3>
                 <p className="text-xs text-muted-foreground">
-                  Tag each file as All parts, Soprano, Alto, Tenor, or Bass.
+                  Tag each file as All Parts, Soprano, Alto, Tenor, or Bass.
                 </p>
               </div>
               <label className="cursor-pointer">
@@ -365,7 +365,7 @@ export function SongFormModal({
                     e.target.value = '';
                   }}
                 />
-                <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-input bg-background px-3 text-sm font-medium hover:bg-muted">
+                <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-input bg-background px-3 text-sm font-medium hover:bg-muted text-nowrap">
                   <Upload className="size-4" />
                   Select Files
                 </span>

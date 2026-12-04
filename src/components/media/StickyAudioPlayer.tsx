@@ -25,11 +25,12 @@ export function StickyAudioPlayer() {
   if (!currentTrack) return null;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 shadow-lg backdrop-blur-sm">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           <Button
             size="icon"
+            className="rounded-full"
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause' : 'Play'}
           >
@@ -40,7 +41,7 @@ export function StickyAudioPlayer() {
               <span className="truncate text-sm font-medium">
                 {currentTrack.name}
               </span>
-              <Badge variant="secondary" className="shrink-0 text-xs">
+              <Badge variant="secondary" className="shrink-0 border border-border font-mono text-[11px]">
                 {PART_LABELS[currentTrack.part]}
               </Badge>
             </div>
@@ -61,7 +62,7 @@ export function StickyAudioPlayer() {
 
         <div className="flex flex-1 items-center gap-2">
           <Volume2 className="hidden size-4 shrink-0 text-muted-foreground sm:block" />
-          <span className="w-10 text-right text-xs tabular-nums text-muted-foreground">
+          <span className="w-10 text-right font-mono text-xs tabular-nums text-muted-foreground">
             {formatTime(currentTime)}
           </span>
           <input
@@ -74,7 +75,7 @@ export function StickyAudioPlayer() {
             aria-label="Seek audio"
             className="h-1.5 flex-1 cursor-pointer accent-primary"
           />
-          <span className="w-10 text-xs tabular-nums text-muted-foreground">
+          <span className="w-10 font-mono text-xs tabular-nums text-muted-foreground">
             {formatTime(duration)}
           </span>
           <Button

@@ -1,7 +1,7 @@
 import type { ResourceType, UserRole, VoicePart } from '@/types';
 
 export const PART_LABELS: Record<VoicePart, string> = {
-  main: 'All parts',
+  main: 'All Parts',
   soprano: 'Soprano',
   alto: 'Alto',
   tenor: 'Tenor',
@@ -41,6 +41,9 @@ export const SUGGESTED_SONG_TAGS = [
   'Communion',
   'Praise & Worship',
   'Hymn',
+  'English',
+  'Malayalam',
+  'Tamil',
 ] as const;
 
 export const STORAGE_BUCKET = 'song-resources';

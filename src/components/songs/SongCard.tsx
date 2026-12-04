@@ -25,15 +25,15 @@ export function SongCard({ song, canEdit, onEdit }: SongCardProps) {
   const audioCount = resources.filter((r) => r.type === 'audio').length;
 
   return (
-    <Card className="flex flex-col justify-between transition-shadow hover:shadow-md">
+    <Card className="flex flex-col justify-between rounded-[12px] border border-border bg-card transition-colors duration-120 hover:border-foreground/25">
       <Link to={`/songs/${song.id}`} className="flex flex-1 flex-col">
         <CardHeader>
           <div className="flex items-start justify-between gap-2">
-            <CardTitle className="line-clamp-2 text-lg leading-snug">
+            <CardTitle className="line-clamp-2 text-lg leading-snug font-semibold tracking-[-0.4px]">
               {song.title}
             </CardTitle>
             {song.musical_key && (
-              <Badge variant="outline" className="shrink-0">
+              <Badge variant="outline" className="shrink-0 border-border font-mono text-[11px]">
                 Key: {song.musical_key}
               </Badge>
             )}
@@ -49,7 +49,11 @@ export function SongCard({ song, canEdit, onEdit }: SongCardProps) {
           {song.tags.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               {song.tags.map((tag) => (
-                <Badge key={tag} variant="secondary" className="text-xs">
+                <Badge
+                  key={tag}
+                  variant="secondary"
+                  className="rounded-full border border-border bg-secondary px-2.5 py-0.5 text-xs font-normal text-muted-foreground"
+                >
                   {tag}
                 </Badge>
               ))}
@@ -85,14 +89,18 @@ export function SongCard({ song, canEdit, onEdit }: SongCardProps) {
         </CardContent>
       </Link>
 
-      <CardFooter className="flex items-center justify-between border-t pt-3">
-        <Button variant="ghost" size="sm" render={<Link to={`/songs/${song.id}`} />}>
+      <CardFooter className="flex items-center justify-between border-t border-border px-5 py-3">
+        <Link
+          to={`/songs/${song.id}`}
+          className="text-sm font-medium tracking-[-0.28px] text-muted-foreground transition-colors duration-120 hover:text-foreground"
+        >
           View Resources
-        </Button>
+        </Link>
         {canEdit && (
           <Button
             variant="outline"
             size="sm"
+            className="rounded-[6px] border-border bg-background hover:bg-secondary"
             onClick={(e) => {
               e.preventDefault();
               onEdit(song);

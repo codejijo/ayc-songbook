@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Music, Plus, Search } from 'lucide-react';
 import { toast } from 'sonner';
+import { useAudio } from '@/context/AudioContext';
 import { useAuth } from '@/context/AuthContext';
 import { canCreateSong, canManageSong } from '@/lib/permissions';
 import { supabase } from '@/lib/supabase';
+import { cn } from '@/lib/utils';
 import type { Song } from '@/types';
 import { SongCard } from '@/components/songs/SongCard';
 import { SongFormModal } from '@/components/songs/SongFormModal';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Empty,
@@ -22,6 +23,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 
 export default function SongListPage() {
   const { profile } = useAuth();
+  const { currentTrack } = useAudio();
   const [songs, setSongs] = useState<Song[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -100,52 +102,56 @@ export default function SongListPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Choir Songbook</h1>
-          <p className="text-sm text-muted-foreground">
-            Browse sheet music, part notation, and practice recordings.
-          </p>
-        </div>
-        {canCreateSong(profile) && (
-          <Button onClick={handleCreate}>
-            <Plus data-icon="inline-start" />
-            Add Song
-          </Button>
-        )}
+    <div className="flex flex-col gap-6 pb-20">
+      <div className="flex flex-col gap-1">
+        <h1 className="text-[32px] leading-[36px] font-semibold tracking-[-1.28px] text-foreground">
+          Choir Songbook
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Browse sheet music, part notation, and practice recordings.
+        </p>
       </div>
 
       {/* Search & Tag Filters */}
       <div className="flex flex-col gap-3">
         <div className="relative max-w-md">
-          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search by title, composer, key, or tag..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-8"
+            className="h-9 rounded-[6px] border-border bg-card pl-9 text-sm placeholder:text-muted-foreground"
           />
         </div>
 
         {allTags.length > 0 && (
-          <div className="flex flex-wrap items-center gap-1.5">
-            <Badge
-              variant={selectedTag === null ? 'default' : 'outline'}
-              className="cursor-pointer select-none"
+          <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter songs by tag">
+            <button
+              type="button"
               onClick={() => setSelectedTag(null)}
+              className={cn(
+                'cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition-colors duration-120 select-none',
+                selectedTag === null
+                  ? 'bg-primary text-primary-foreground'
+                  : 'border border-border bg-card text-muted-foreground hover:text-foreground'
+              )}
             >
               All
-            </Badge>
+            </button>
             {allTags.map((tag) => (
-              <Badge
+              <button
                 key={tag}
-                variant={selectedTag === tag ? 'default' : 'outline'}
-                className="cursor-pointer select-none"
+                type="button"
                 onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
+                className={cn(
+                  'cursor-pointer rounded-full px-3 py-1 text-sm font-medium transition-colors duration-120 select-none',
+                  selectedTag === tag
+                    ? 'bg-primary text-primary-foreground'
+                    : 'border border-border bg-card text-muted-foreground hover:text-foreground'
+                )}
               >
                 {tag}
-              </Badge>
+              </button>
             ))}
           </div>
         )}
@@ -155,11 +161,11 @@ export default function SongListPage() {
       {loading ? (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, idx) => (
-            <Skeleton key={idx} className="h-44 w-full rounded-xl" />
+            <Skeleton key={idx} className="h-44 w-full rounded-[12px]" />
           ))}
         </div>
       ) : filteredSongs.length === 0 ? (
-        <Empty>
+        <Empty className="rounded-[12px] border border-border bg-card py-12">
           <EmptyHeader>
             <EmptyMedia variant="icon">
               <Music />
@@ -175,7 +181,7 @@ export default function SongListPage() {
           </EmptyHeader>
           {songs.length === 0 && canCreateSong(profile) && (
             <EmptyContent>
-              <Button onClick={handleCreate}>
+              <Button className="rounded-full" onClick={handleCreate}>
                 <Plus data-icon="inline-start" />
                 Add Song
               </Button>
@@ -193,6 +199,21 @@ export default function SongListPage() {
             />
           ))}
         </div>
+      )}
+
+      {/* Floating Add Song Button (Bottom Right Corner) */}
+      {canCreateSong(profile) && (
+        <Button
+          type="button"
+          onClick={handleCreate}
+          className={cn(
+            'fixed right-6 z-40 min-h-[44px] rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground shadow-lg transition-all duration-120 ease-out hover:bg-primary/90 active:scale-[0.99]',
+            currentTrack ? 'bottom-28 sm:bottom-20' : 'bottom-6'
+          )}
+        >
+          <Plus className="size-4" aria-hidden="true" />
+          <span>Add Song</span>
+        </Button>
       )}
 
       {modalOpen && (

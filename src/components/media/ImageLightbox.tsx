@@ -100,6 +100,22 @@ export function ImageLightbox({
           </span>
         </DialogHeader>
 
+        {/* Scrollable Image Container */}
+        <div className="flex-1 overflow-auto rounded-lg border bg-muted/20 p-4">
+          <div className="flex min-h-full items-start justify-center">
+            {loading ? (
+              <Skeleton className="h-96 w-full max-w-xl" />
+            ) : resolvedSrc ? (
+              <img
+                src={resolvedSrc}
+                alt={current.name}
+                style={{ width: `${zoom * 100}%`, maxWidth: 'none' }}
+                className="rounded shadow-sm transition-[width] duration-150"
+              />
+            ) : null}
+          </div>
+        </div>
+
         {/* Toolbar */}
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 px-3 py-1.5">
           <div className="flex items-center gap-1">
@@ -159,22 +175,6 @@ export function ImageLightbox({
             >
               <RotateCcw />
             </Button>
-          </div>
-        </div>
-
-        {/* Scrollable Image Container */}
-        <div className="flex-1 overflow-auto rounded-lg border bg-muted/20 p-4">
-          <div className="flex min-h-full items-start justify-center">
-            {loading ? (
-              <Skeleton className="h-96 w-full max-w-xl" />
-            ) : resolvedSrc ? (
-              <img
-                src={resolvedSrc}
-                alt={current.name}
-                style={{ width: `${zoom * 100}%`, maxWidth: 'none' }}
-                className="rounded shadow-sm transition-[width] duration-150"
-              />
-            ) : null}
           </div>
         </div>
       </DialogContent>

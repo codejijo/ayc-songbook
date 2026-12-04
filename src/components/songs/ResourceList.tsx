@@ -100,12 +100,12 @@ export function ResourceList({ songTitle, resources }: ResourceListProps) {
           return (
             <Card
               key={resource.id}
-              className="cursor-pointer transition-colors hover:bg-muted/40"
+              className="cursor-pointer rounded-[12px] border border-border bg-card transition-colors duration-120 hover:border-foreground/25"
               onClick={() => handleResourceClick(resource)}
             >
               <CardContent className="flex items-center justify-between gap-3 p-4">
                 <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-secondary-foreground">
+                  <div className="flex size-10 shrink-0 items-center justify-center rounded-[6px] border border-border bg-background text-foreground">
                     {resource.type === 'pdf' && <FileText className="size-5" />}
                     {resource.type === 'image' && <ImageIcon className="size-5" />}
                     {resource.type === 'audio' &&
