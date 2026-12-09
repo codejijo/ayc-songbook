@@ -52,6 +52,17 @@ export function subscribeToPendingUsers(
         onProfilesChanged();
       }
     )
+    .on(
+      'postgres_changes',
+      {
+        event: 'DELETE',
+        schema: 'public',
+        table: 'profiles',
+      },
+      () => {
+        onProfilesChanged();
+      }
+    )
     .subscribe();
 
   return () => {
