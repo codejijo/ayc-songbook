@@ -1,11 +1,22 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Check, Clock, ShieldCheck, Users } from 'lucide-react';
+import { Check, Clock, ShieldCheck, Trash2, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
 import { MEMBER_VOICE_PARTS, PART_LABELS, ROLE_LABELS } from '@/lib/constants';
 import { subscribeToPendingUsers } from '@/lib/notifications';
 import type { UserProfile, UserRole, VoicePart } from '@/types';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -98,6 +109,21 @@ export default function AdminDashboardPage() {
       toast.error('Could not update user: ' + error.message);
     } else {
       toast.success('User updated');
+      await loadProfiles();
+    }
+    setUpdatingId(null);
+  };
+
+  const deletePendingUser = async (person: UserProfile) => {
+    setUpdatingId(person.id);
+    const { error } = await supabase.rpc('delete_pending_user', {
+      target_user_id: person.id,
+    });
+
+    if (error) {
+      toast.error('Could not delete user: ' + error.message);
+    } else {
+      toast.success('Access request and user data deleted');
       await loadProfiles();
     }
     setUpdatingId(null);
@@ -199,6 +225,42 @@ export default function AdminDashboardPage() {
                     >
                       Approve as Editor
                     </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger
+                        render={
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            disabled={updatingId === person.id}
+                          />
+                        }
+                      >
+                        <Trash2 data-icon="inline-start" />
+                        Delete
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>
+                            Delete access request for &ldquo;
+                            {person.full_name || person.email}&rdquo;?
+                          </AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This will permanently delete this access request and
+                            remove all user data for {person.email} from the
+                            database.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            variant="destructive"
+                            onClick={() => deletePendingUser(person)}
+                          >
+                            Delete User
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 </div>
               ))}

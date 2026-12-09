@@ -129,6 +129,36 @@ create trigger songs_set_updated_at
   before update on public.songs
   for each row execute function public.set_updated_at();
 
+-- 5b. Admin RPCs
+create or replace function public.delete_pending_user(target_user_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not private.is_admin() then
+    raise exception 'Only admins can delete pending access requests';
+  end if;
+
+  if target_user_id = (select auth.uid()) then
+    raise exception 'Cannot delete your own account';
+  end if;
+
+  if not exists (
+    select 1 from public.profiles
+    where id = target_user_id and role = 'pending'
+  ) then
+    raise exception 'Pending access request not found';
+  end if;
+
+  delete from auth.users where id = target_user_id;
+end;
+$$;
+
+revoke execute on function public.delete_pending_user(uuid) from public, anon;
+grant execute on function public.delete_pending_user(uuid) to authenticated;
+
 -- 6. Enable Row Level Security
 alter table public.profiles enable row level security;
 alter table public.songs enable row level security;
@@ -147,6 +177,12 @@ create policy "Admins can update any profile"
   to authenticated
   using (private.is_admin())
   with check (private.is_admin());
+
+drop policy if exists "Admins can delete pending profiles" on public.profiles;
+create policy "Admins can delete pending profiles"
+  on public.profiles for delete
+  to authenticated
+  using (private.is_admin() and role = 'pending');
 
 -- Songs Policies
 drop policy if exists "Approved users can view all songs" on public.songs;

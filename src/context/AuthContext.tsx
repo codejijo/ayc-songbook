@@ -75,6 +75,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setProfile(payload.new as UserProfile);
         }
       )
+      .on(
+        'postgres_changes',
+        {
+          event: 'DELETE',
+          schema: 'public',
+          table: 'profiles',
+          filter: `id=eq.${session.user.id}`,
+        },
+        () => {
+          void supabase.auth.signOut();
+          setProfile(null);
+        }
+      )
       .subscribe();
 
     return () => {
